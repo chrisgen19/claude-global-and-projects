@@ -11,9 +11,7 @@
     "allow": [
       "Bash(npx -y modern-web-guidance@latest:*)",
       "Bash(pnpx modern-web-guidance@latest:*)",
-      "Bash(pup:*)",
-      "Bash(bash /home/chrisgen19/.claude-dev/plugins/cache/claude-plugins-official/superpowers/*/skills/brainstorming/scripts/start-server.sh *)",
-      "Bash(bash /home/chrisgen19/.claude-dev/plugins/cache/claude-plugins-official/superpowers/*/skills/brainstorming/scripts/stop-server.sh *)"
+      "Bash(pup:*)"
     ]
   },
   "model": "opus",
