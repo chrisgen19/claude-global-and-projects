@@ -126,9 +126,24 @@ backup() {
 # --check ignores them, --pull strips them and a deploy keeps the live values.
 LOCAL_KEYS='["autoMode","skipDangerousModePermissionPrompt","skipWorkflowUsageWarning"]'
 
-# Print a settings file without its machine-local keys; -S sorts the keys.
+# permissions.allow entries that name an absolute home directory belong to one
+# machine too. The CLI writes them from the literal command it ran, so a rule
+# holding /home/<user> or /Users/<user> cannot match anywhere else, and the
+# tracked-settings CI check rejects the file outright. Same three-way rule as
+# LOCAL_KEYS: --check ignores them, --pull strips them, a deploy keeps the live
+# ones. The pattern matches the CI check in .github/workflows/ci.yml so the two
+# can never disagree about what counts as an absolute home path.
+LOCAL_PATH_RE='/home/|/Users/'
+
+# Print a settings file without its machine-local keys or machine-local
+# permission rules; -S sorts the keys.
 strip_local() { # file [-S]
-  jq ${2:+"$2"} --argjson local "$LOCAL_KEYS" 'del(.[$local[]])' "$1"
+  jq ${2:+"$2"} --argjson local "$LOCAL_KEYS" --arg pathre "$LOCAL_PATH_RE" '
+    del(.[$local[]])
+    | if (.permissions.allow | type) == "array"
+      then .permissions.allow |= map(select((type != "string") or (test($pathre) | not)))
+      else . end
+  ' "$1"
 }
 
 # Compare tracked vs live settings, ignoring the machine-local keys. Keys are
@@ -139,11 +154,19 @@ settings_differ() { # repo_file live_file
 }
 
 # Write tracked settings over live ones, keeping the live values of the
-# machine-local keys. A live file jq cannot read is replaced as before.
+# machine-local keys and the live permission rules that name an absolute home
+# directory. A live file jq cannot read is replaced as before.
 deploy_settings() { # repo_file live_file
   local tmp="$2.deploy.$$" status
-  if [ -f "$2" ] && jq -s --argjson local "$LOCAL_KEYS" \
-      '.[0] + (.[1] | with_entries(select(.key | IN($local[]))))' "$1" "$2" > "$tmp"; then
+  if [ -f "$2" ] && jq -s --argjson local "$LOCAL_KEYS" --arg pathre "$LOCAL_PATH_RE" '
+      . as [$repo, $live]
+      | ($repo + ($live | with_entries(select(.key | IN($local[])))))
+      | ([$live.permissions.allow[]?
+          | select((type == "string") and test($pathre))]) as $keep
+      | if ($keep | length) > 0
+        then .permissions.allow = ((.permissions.allow // []) + $keep)
+        else . end
+    ' "$1" "$2" > "$tmp"; then
     cp "$tmp" "$2"   # onto the existing file, so it keeps its mode
   else
     cp "$1" "$2"
@@ -573,7 +596,7 @@ while IFS=: read -r repo_dir live_dir sl_name skillset; do
         tmp="$repo_dir/.settings.json.pull.$$"
         if strip_local "$live_dir/settings.json" > "$tmp"; then
           mv "$tmp" "$repo_dir/settings.json" || die "could not replace $repo_dir/settings.json"
-          note "settings.json  <- live (machine-local keys stripped)"
+          note "settings.json  <- live (machine-local keys and rules stripped)"
         else
           rm -f "$tmp"
           die "$live_dir/settings.json is not valid JSON — tracked copy left untouched"
