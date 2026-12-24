@@ -347,8 +347,11 @@ cp statusline.sh ~/.claude-dev/statusline.sh
 
 # Yosh account
 cp statusline.sh ~/.claude-yosh/statusline.sh
-cp statusline.sh ~/.claude-br/statusline.sh
 # Edit ACCOUNT_NAME="YOSH" and ACCOUNT_COLOR=$'\033[38;2;203;166;247m' (Catppuccin mauve)
+
+# BR account
+cp statusline.sh ~/.claude-br/statusline.sh
+# Edit ACCOUNT_NAME="BR" and ACCOUNT_COLOR=$'\033[38;2;137;180;250m' (Catppuccin blue)
 ```
 
 The `$'...'` quoting is required, not a style choice. The script prints its
@@ -1626,8 +1629,8 @@ cp -r .claude/skills/* ~/.claude-yosh/skills/
 # Work and br get everything except nextjs-conventions, which is personal-stack only
 for s in .claude/skills/*/; do
   [ "$(basename "$s")" = "nextjs-conventions" ] && continue
-  cp -r "$s" ~/.claude-work/skills/
-  cp -r "$s" ~/.claude-br/skills/
+  cp -r "${s%/}" ~/.claude-work/skills/
+  cp -r "${s%/}" ~/.claude-br/skills/
 done
 ```
 
