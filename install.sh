@@ -41,12 +41,13 @@ PROFILES="claude:$HOME/.claude:statusline-command.sh:all
 claude-dev:$HOME/.claude-dev:statusline.sh:all
 claude-personal:$HOME/.claude-personal:statusline.sh:all
 claude-work:$HOME/.claude-work:statusline.sh:no-nextjs
-claude-yosh:$HOME/.claude-yosh:statusline.sh:all"
+claude-yosh:$HOME/.claude-yosh:statusline.sh:all
+claude-br:$HOME/.claude-br:statusline.sh:no-nextjs"
 
 # The one real CLAUDE.md, and the profiles whose CLAUDE.md can link to it
 # (README, Global config). Directory names under $HOME, space-separated.
 CLAUDE_MD_REAL="$HOME/.claude-personal/CLAUDE.md"
-CLAUDE_MD_LINKED=".claude .claude-work .claude-dev .claude-yosh"
+CLAUDE_MD_LINKED=".claude .claude-work .claude-dev .claude-yosh .claude-br"
 
 # repo file : live file. Shared by every profile. The tab-status scripts each exit
 # on the wrong terminal; the Prisma guard is inert without its local hosts file;
@@ -186,7 +187,7 @@ deploy_settings() { # repo_file live_file
 # shared floor, not the whole set.
 #
 # Flows repo -> live only, like the shared scripts. The tracked block is shared
-# by all five profiles, so there is no single live file to --pull it back from:
+# by all six profiles, so there is no single live file to --pull it back from:
 # add a server by editing mcp-servers.json, then deploy.
 #
 # A running claude rewrites .claude.json from memory and can revert a deploy,

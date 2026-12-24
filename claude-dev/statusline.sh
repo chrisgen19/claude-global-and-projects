@@ -4,15 +4,15 @@
 # Line 2: Context bar + tokens at 85% | Rate limits + spend limit + pace | Prompt cache | Cost, today, $/h | Duration | Lines
 # Line 3: other accounts (only when this 5h is warn or crit). Dev servers come last: line 3, or line 4 after that one.
 # Setup: Copy to each account's config directory and set the account label:
-#   for a in personal work dev yosh; do cp statusline.sh ~/.claude-$a/statusline.sh; done
-#   Labels: PERSONAL (sky)  WORK (yellow)  DEV (green)  YOSH (mauve)
+#   for a in personal work dev yosh br; do cp statusline.sh ~/.claude-$a/statusline.sh; done
+#   Labels: PERSONAL (sky)  WORK (yellow)  DEV (green)  YOSH (mauve)  BR (blue)
 # Then edit the ACCOUNT_NAME and ACCOUNT_COLOR variables below per account.
 
 input=$(cat)
 
 # ── CONFIG (edit per account) ────────────────────────────────────────
-ACCOUNT_NAME="DEV"          # or "PERSONAL" / "WORK" / "DEV" / "YOSH"
-ACCOUNT_COLOR=$'\033[38;2;166;227;161m'   # Catppuccin: PERSONAL 137;220;235, WORK 249;226;175, DEV 166;227;161, YOSH 203;166;247
+ACCOUNT_NAME="DEV"          # or "PERSONAL" / "WORK" / "DEV" / "YOSH" / "BR"
+ACCOUNT_COLOR=$'\033[38;2;166;227;161m'   # Catppuccin: PERSONAL 137;220;235, WORK 249;226;175, DEV 166;227;161, YOSH 203;166;247, BR 137;180;250
 # ─────────────────────────────────────────────────────────────────────
 # Those two assignments must stay on lines 14 and 15: CI diffs each account
 # copy against this file with `sed '14,15d'` on both, so a header edit that
@@ -101,7 +101,7 @@ account_color() {
   if [ "$PALETTE" = "ansi" ]; then
     case "$2" in
       WORK) _c=$'\033[33m' ;; PERSONAL) _c=$'\033[36m' ;; DEV) _c=$'\033[32m' ;;
-      YOSH) _c=$'\033[35m' ;;
+      YOSH) _c=$'\033[35m' ;; BR) _c=$'\033[34m' ;;
       *)    _c=$'\033[37m' ;;
     esac
   elif [ -n "$LABEL_OVERRIDDEN" ] && [ "$2" = "$ACCOUNT_NAME" ]; then
@@ -112,6 +112,7 @@ account_color() {
     case "$2" in
       WORK) _c=$'\033[38;2;249;226;175m' ;; PERSONAL) _c=$'\033[38;2;137;220;235m' ;;
       DEV)  _c=$'\033[38;2;166;227;161m' ;; YOSH) _c=$'\033[38;2;203;166;247m' ;;
+      BR)   _c=$'\033[38;2;137;180;250m' ;;
       *) _c=$C_TEXT ;;
     esac
   fi
@@ -1092,7 +1093,7 @@ fi
 # QL is the only list of accounts: the Q* arrays below are sized from it and
 # every loop walks "${!QL[@]}", so adding a label here is the whole change.
 # Hardcoded index lists are what dropped a fourth account from line 3 before.
-QL=(PERSONAL WORK DEV YOSH)
+QL=(PERSONAL WORK DEV YOSH BR)
 QOK=(); QE=(); QP5=(); QA5=(); QP7=(); QA7=(); QS=()
 for _i in "${!QL[@]}"; do
   QOK[$_i]=0; QE[$_i]=""; QP5[$_i]=""; QA5[$_i]=""; QP7[$_i]=""; QA7[$_i]=""; QS[$_i]=""
