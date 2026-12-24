@@ -5,7 +5,7 @@
 #
 # install.sh deploys it as ~/.local/bin/claude-update-plugins.
 #
-# Usage: claude-update-plugins                # claude-dev, claude-personal, claude-work, claude-yosh
+# Usage: claude-update-plugins                # claude-dev, claude-personal, claude-work, claude-yosh, claude-br
 #        claude-update-plugins claude-work    # only these profiles (dir names under $HOME)
 #
 # Project-scope installs are left alone: update those with /plugin inside the project.
@@ -24,7 +24,7 @@ if [[ $# -gt 0 ]]; then
   profiles="$*"
   named=1
 else
-  profiles="claude-dev claude-personal claude-work claude-yosh"
+  profiles="claude-dev claude-personal claude-work claude-yosh claude-br"
   named=0
 fi
 

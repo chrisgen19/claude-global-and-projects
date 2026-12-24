@@ -43,6 +43,9 @@ Also includes Codex CLI configuration and a zsh launcher that defaults to sandbo
 ├── claude-yosh/                           # Deployed copy of ~/.claude-yosh
 │   ├── statusline.sh                      #   YOSH variant (mauve label)
 │   └── settings.json                      #   sanitized — see note below
+├── claude-br/                             # Deployed copy of ~/.claude-br
+│   ├── statusline.sh                      #   BR variant (blue label)
+│   └── settings.json                      #   sanitized — see note below
 ├── codex/
 │   ├── config.toml                        # Codex CLI config + TUI status line
 │   ├── hooks.json                         # Codex tab-status and next-steps hooks (deployed by install.sh)
@@ -118,7 +121,7 @@ Cross-project skills that work everywhere — copy to `~/.claude/skills/` for gl
 - **`/wp-backup`** — Backs up a WordPress site: exports the database as SQL and zips the files, for migration or archiving
 - **`/mcp-builder`** — Guide to building MCP servers that expose an external API as well-designed tools, in Python (FastMCP) or Node/TypeScript (MCP SDK)
 
-> `nextjs-conventions` is installed on the default, personal, dev and yosh accounts only; `work` gets the other twelve. The default profile is a catch-all for bare `claude`, VS Code and desktop sessions, so it carries the full set.
+> `nextjs-conventions` is installed on the default, personal, dev and yosh accounts only; `work` and `br` get the other twelve. The default profile is a catch-all for bare `claude`, VS Code and desktop sessions, so it carries the full set.
 
 ### WordPress (`wp-projects/`)
 Standards for custom theme and plugin development:
@@ -141,7 +144,7 @@ Standards for App Router projects with TypeScript, Tailwind, and Prisma:
 
 ### Multi-account setup
 
-I use four separate Claude accounts (personal, work, dev, and yosh) with isolated config directories. Add the following to your `~/.zshrc` (or copy from `.zshrc-claude`):
+I use five separate Claude accounts (personal, work, dev, yosh, and br) with isolated config directories. Add the following to your `~/.zshrc` (or copy from `.zshrc-claude`):
 
 ```bash
 # Claude CLI accounts
@@ -149,6 +152,7 @@ function claude-personal { CLAUDE_CONFIG_DIR="$HOME/.claude-personal" claude "$@
 function claude-work { CLAUDE_CONFIG_DIR="$HOME/.claude-work" claude "$@"; }
 function claude-dev { CLAUDE_CONFIG_DIR="$HOME/.claude-dev" claude "$@"; }
 function claude-yosh { CLAUDE_CONFIG_DIR="$HOME/.claude-yosh" CLAUDE_CODE_DISABLE_AUTO_MEMORY=1 claude "$@"; }
+function claude-br { CLAUDE_CONFIG_DIR="$HOME/.claude-br" claude "$@"; }
 
 # Opt out of the superpowers plugin's version ping (brainstorming visual companion logo)
 export SUPERPOWERS_DISABLE_TELEMETRY=1
@@ -158,6 +162,7 @@ function code-personal { CLAUDE_CONFIG_DIR="$HOME/.claude-personal" code "$@"; }
 function code-work { CLAUDE_CONFIG_DIR="$HOME/.claude-work" code "$@"; }
 function code-dev { CLAUDE_CONFIG_DIR="$HOME/.claude-dev" code "$@"; }
 function code-yosh { CLAUDE_CONFIG_DIR="$HOME/.claude-yosh" CLAUDE_CODE_DISABLE_AUTO_MEMORY=1 code "$@"; }
+function code-br { CLAUDE_CONFIG_DIR="$HOME/.claude-br" code "$@"; }
 ```
 
 Or append the file directly:
@@ -177,16 +182,19 @@ The file also adds the `_reset_tui_modes` precmd hook described under [Always us
 | `claude-personal` | Opens Claude CLI with `~/.claude-personal/` config |
 | `claude-dev` | Opens Claude CLI with `~/.claude-dev/` config |
 | `claude-yosh` | Opens Claude CLI with `~/.claude-yosh/` config |
+| `claude-br` | Opens Claude CLI with `~/.claude-br/` config |
 | `code-work .` | Opens VS Code with work Claude account |
 | `code-personal .` | Opens VS Code with personal Claude account |
 | `code-dev .` | Opens VS Code with dev Claude account |
 | `code-yosh .` | Opens VS Code with yosh Claude account |
+| `code-br .` | Opens VS Code with br Claude account |
 
 Each account has its own `CLAUDE.md` and `skills/` directory:
 - `~/.claude-work/CLAUDE.md` + `~/.claude-work/skills/*`
 - `~/.claude-personal/CLAUDE.md` + `~/.claude-personal/skills/*`
 - `~/.claude-dev/CLAUDE.md` + `~/.claude-dev/skills/*`
 - `~/.claude-yosh/CLAUDE.md` + `~/.claude-yosh/skills/*`
+- `~/.claude-br/CLAUDE.md` + `~/.claude-br/skills/*`
 
 The `CLAUDE.md` paths can be symlinks to a single file so there is only one copy to edit. See [Global config](#global-config).
 
@@ -340,6 +348,10 @@ cp statusline.sh ~/.claude-dev/statusline.sh
 # Yosh account
 cp statusline.sh ~/.claude-yosh/statusline.sh
 # Edit ACCOUNT_NAME="YOSH" and ACCOUNT_COLOR=$'\033[38;2;203;166;247m' (Catppuccin mauve)
+
+# BR account
+cp statusline.sh ~/.claude-br/statusline.sh
+# Edit ACCOUNT_NAME="BR" and ACCOUNT_COLOR=$'\033[38;2;137;180;250m' (Catppuccin blue)
 ```
 
 The `$'...'` quoting is required, not a style choice. The script prints its
@@ -384,17 +396,17 @@ The second line matters even though `settings.json` may not mention the setting 
 
 [iTerm2 tab status](#iterm2-tab-status) and the Windows Terminal hook only set tab colours and progress, never the title, so they do not compete with Claude Code's.
 
-#### Keeping the four copies in sync
+#### Keeping the five copies in sync
 
-All four deployed scripts are identical except lines 14-15. Regenerate them from the root `statusline.sh` rather than hand-editing each, or they silently drift:
+All five deployed scripts are identical except lines 14-15. Regenerate them from the root `statusline.sh` rather than hand-editing each, or they silently drift:
 
 ```bash
 gen() {  # $1=account dir  $2=ACCOUNT_NAME line  $3=ACCOUNT_COLOR line
   { head -13 statusline.sh; printf '%s\n%s\n' "$2" "$3"; tail -n +16 statusline.sh; } > "$1/statusline.sh"
 }
 
-CC='# Catppuccin: PERSONAL 137;220;235, WORK 249;226;175, DEV 166;227;161, YOSH 203;166;247'
-AN='# or "PERSONAL" / "WORK" / "DEV" / "YOSH"'
+CC='# Catppuccin: PERSONAL 137;220;235, WORK 249;226;175, DEV 166;227;161, YOSH 203;166;247, BR 137;180;250'
+AN='# or "PERSONAL" / "WORK" / "DEV" / "YOSH" / "BR"'
 
 gen claude-personal "ACCOUNT_NAME=\"PERSONAL\"     $AN" \
   "ACCOUNT_COLOR=\$'\\033[38;2;137;220;235m'   $CC"
@@ -404,6 +416,8 @@ gen claude-dev "ACCOUNT_NAME=\"DEV\"          $AN" \
   "ACCOUNT_COLOR=\$'\\033[38;2;166;227;161m'   $CC"
 gen claude-yosh "ACCOUNT_NAME=\"YOSH\"         $AN" \
   "ACCOUNT_COLOR=\$'\\033[38;2;203;166;247m'   $CC"
+gen claude-br "ACCOUNT_NAME=\"BR\"           $AN" \
+  "ACCOUNT_COLOR=\$'\\033[38;2;137;180;250m'   $CC"
 ```
 
 Run it from the repo root: it regenerates the tracked `claude-*/statusline.sh`
@@ -419,7 +433,7 @@ The `head -13` / `tail -n +16` split assumes the config block sits on lines 14-1
 
 Verify only the config block differs:
 ```bash
-for a in personal work dev yosh; do
+for a in personal work dev yosh br; do
   diff <(sed '14,15d' statusline.sh) <(sed '14,15d' ~/.claude-$a/statusline.sh) \
     && echo "$a: in sync"
 done
@@ -1185,7 +1199,7 @@ Add a server by editing this file and deploying. The merge is per server name:
 Two things to know:
 
 - **Repo -> live only.** `--pull` skips it, because one tracked block is shared
-  by all five profiles and there is no single live file to pull it back from.
+  by all six profiles and there is no single live file to pull it back from.
   `--check` reports a tracked server that is missing or differs.
 - **Close the profile's sessions first.** A running `claude` rewrites
   `.claude.json` from memory and can revert a deploy, the way it does with
@@ -1212,7 +1226,7 @@ They are easy to run partially — which is exactly how the default `~/.claude` 
 ended up untracked, with an empty `CLAUDE.md` and one of the eleven skills.
 
 ```bash
-./install.sh            # deploy repo -> ~/.claude, ~/.claude-{dev,personal,work,yosh}, ~/.local/bin
+./install.sh            # deploy repo -> ~/.claude, ~/.claude-{dev,personal,work,yosh,br}, ~/.local/bin
 ./install.sh --check    # report where the live profiles differ; exit 1 on drift
 ./install.sh --pull     # copy live settings back into the repo (machine-local keys stripped)
 
@@ -1279,7 +1293,7 @@ updates every user-scope plugin, in each profile. `install.sh` deploys it to
 `~/.local/bin/claude-update-plugins`:
 
 ```bash
-claude-update-plugins                # claude-dev, claude-personal, claude-work, claude-yosh
+claude-update-plugins                # claude-dev, claude-personal, claude-work, claude-yosh, claude-br
 claude-update-plugins claude-work    # only these profiles
 ```
 
@@ -1558,7 +1572,7 @@ Verified on Codex 0.160.0 (WSL2, Windows Terminal): after `./install.sh` into a 
 
 ### Account settings
 
-`claude/settings.json`, `claude-personal/settings.json`, `claude-work/settings.json`, `claude-dev/settings.json`, and `claude-yosh/settings.json` are copies of the live files from each account directory.
+`claude/settings.json`, `claude-personal/settings.json`, `claude-work/settings.json`, `claude-dev/settings.json`, `claude-yosh/settings.json`, and `claude-br/settings.json` are copies of the live files from each account directory.
 
 `claude/` is the **default** profile — the one used when `CLAUDE_CONFIG_DIR` is unset, i.e. bare `claude`, VS Code, or the desktop app. It is easy to forget precisely because the `claude-*` shell functions never touch it, but it carries the same hooks and status line as the named accounts and is just as much a part of the setup.
 
@@ -1577,6 +1591,7 @@ cp claude-personal/settings.json ~/.claude-personal/settings.json
 cp claude-work/settings.json     ~/.claude-work/settings.json
 cp claude-dev/settings.json      ~/.claude-dev/settings.json
 cp claude-yosh/settings.json     ~/.claude-yosh/settings.json
+cp claude-br/settings.json       ~/.claude-br/settings.json
 ```
 
 ### Global config
@@ -1590,16 +1605,16 @@ back here.
 The manual equivalent:
 ```bash
 cp CLAUDE.md ~/.claude-personal/CLAUDE.md
-for a in .claude .claude-work .claude-dev .claude-yosh; do
+for a in .claude .claude-work .claude-dev .claude-yosh .claude-br; do
   ln -sfn ~/.claude-personal/CLAUDE.md ~/$a/CLAUDE.md
 done
-ls -l ~/.claude*/CLAUDE.md   # four should show -> ~/.claude-personal/CLAUDE.md
+ls -l ~/.claude*/CLAUDE.md   # five should show -> ~/.claude-personal/CLAUDE.md
 ```
 
 To give one account its own `CLAUDE.md` instead, take it out of `CLAUDE_MD_LINKED`;
 otherwise the next deploy replaces the copy with a link again (after backing it up).
 
-`./install.sh --check` reports each of the four in a **CLAUDE.md links** section: `-> ~/.claude-personal/CLAUDE.md` when linked, `own copy, not linked`, `links elsewhere: <target>` or `missing`. It is information only and never counts as drift: a deploy creates these links, so an own copy means the profile has not been deployed since, and the content check above it already flags a copy whose text differs from the repo.
+`./install.sh --check` reports each of the five in a **CLAUDE.md links** section: `-> ~/.claude-personal/CLAUDE.md` when linked, `own copy, not linked`, `links elsewhere: <target>` or `missing`. It is information only and never counts as drift: a deploy creates these links, so an own copy means the profile has not been deployed since, and the content check above it already flags a copy whose text differs from the repo.
 
 `install.sh` and `--check` work with the symlinks: `cp` writes through a link to the real file. Edit the real file, not a link: `sed -i` (without `--follow-symlinks`) and editors that save by replacing the file turn a link back into a regular copy, and that account silently stops getting updates. Live edits to `CLAUDE.md` still have to be copied back into the repo by hand, since `--pull` only handles `settings.json`.
 
@@ -1611,10 +1626,11 @@ cp -r .claude/skills/* ~/.claude-personal/skills/
 cp -r .claude/skills/* ~/.claude-dev/skills/
 cp -r .claude/skills/* ~/.claude-yosh/skills/
 
-# Work gets everything except nextjs-conventions, which is personal-stack only
+# Work and br get everything except nextjs-conventions, which is personal-stack only
 for s in .claude/skills/*/; do
   [ "$(basename "$s")" = "nextjs-conventions" ] && continue
-  cp -r "$s" ~/.claude-work/skills/
+  cp -r "${s%/}" ~/.claude-work/skills/
+  cp -r "${s%/}" ~/.claude-br/skills/
 done
 ```
 

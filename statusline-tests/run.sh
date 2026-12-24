@@ -372,7 +372,7 @@ echo "-- account copies --"
 # one is valid shell: a broken quote there would still pass the diff, because
 # the diff deletes those two lines first. Every copy belongs in this loop, or
 # its config block is the one thing about it that nothing checks.
-for acct in personal work dev yosh; do
+for acct in personal work dev yosh br; do
   copy="$REPO_ROOT/claude-$acct/statusline.sh"
   if [ ! -f "$copy" ]; then
     bad "claude-$acct/statusline.sh exists"
@@ -396,7 +396,7 @@ contains "ACCOUNT_LABEL_OVERRIDE wins over the built-in label" "CLAUDE" "$out"
 # 8-colour codes under ansi. Line 15 only decides the current account's colour
 # under catppuccin; the override label is neutral text in both palettes.
 for spec in "personal:PERSONAL:137;220;235:36" "work:WORK:249;226;175:33" "dev:DEV:166;227;161:32" \
-            "yosh:YOSH:203;166;247:35"; do
+            "yosh:YOSH:203;166;247:35" "br:BR:137;180;250:34"; do
   IFS=: read -r acct label rgb ansi <<EOF_SPEC
 $spec
 EOF_SPEC
@@ -1531,6 +1531,9 @@ qdir
 qfile WORK w@x 12 $((now + 9000)) $((now - 510)); qfile YOSH y@x 7 $((now + 9000)) $((now - 510))
 got=$(render "$FIX/plain" "$(rl5 72 7500)" | sed -n 3p)
 contains "yosh is listed among the other accounts" "WORK 12% (8m ago)  YOSH 7% (8m ago)" "$got"
+qfile BR b@x 5 $((now + 9000)) $((now - 510))
+got=$(render "$FIX/plain" "$(rl5 72 7500)" | sed -n 3p)
+contains "br is listed among the other accounts" "YOSH 7% (8m ago)  BR 5% (8m ago)" "$got"
 
 # reset, stale, corrupt
 qdir

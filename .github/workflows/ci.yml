@@ -89,7 +89,7 @@ jobs:
       - name: account status lines match the template
         run: |
           fail=0
-          for a in claude-personal claude-work claude-dev claude-yosh; do
+          for a in claude-personal claude-work claude-dev claude-yosh claude-br; do
             if diff <(sed '14,15d' statusline.sh) <(sed '14,15d' "$a/statusline.sh") > /dev/null; then
               echo "ok    $a/statusline.sh"
             else
@@ -162,7 +162,7 @@ jobs:
       #
       # INSTALL_SKIP_PLUGINS keeps this hermetic rather than relying on the
       # runner having no claude CLI: the plugin bootstrap would otherwise clone
-      # seven marketplaces and install the enabled set for all five profiles
+      # seven marketplaces and install the enabled set for all six profiles
       # the moment a runner image starts shipping one.
       - name: install.sh deploys and checks clean with BSD tools
         run: |
